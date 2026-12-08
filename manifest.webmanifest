@@ -1,0 +1,16 @@
+{
+  "name": "Inventaire Sylva GF",
+  "short_name": "Inventaire",
+  "description": "Inventaire pied-à-pied à la voix ou au clavier, volumes Chaudé et classeur Sylva GF",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8f4",
+  "theme_color": "#245E51",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

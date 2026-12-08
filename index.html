@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Inventaire Sylva GF</title>
+<meta name="theme-color" content="#245E51">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<style>
+  :root { --vert:#245E51; --vertc:#E9F1EC; --jaune:#FFF4C2; --orange:#854F0B; --orangec:#FAEEDA; --rouge:#B23B3B; --gris:#5b6660; --ligne:#d5ddd0; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; }
+  body { font-family:Roboto, system-ui, Arial, sans-serif; background:#f6f8f4; color:#1d2521; font-size:16px; user-select:none; -webkit-user-select:none; }
+  #app { display:flex; flex-direction:column; min-height:100%; }
+  header { background:var(--vert); color:#fff; padding:10px 12px; display:flex; align-items:center; gap:8px; position:sticky; top:0; z-index:5; }
+  header .t { flex:1; font-size:17px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.5); border-radius:8px; padding:7px 10px; font-size:14px; }
+  header button.on { background:#fff; color:var(--vert); font-weight:600; }
+  main { flex:1; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .bloc { background:#fff; border:1px solid var(--ligne); border-radius:12px; padding:12px; }
+  .bloc h2 { margin:0 0 8px; font-size:15px; color:var(--vert); }
+  label { display:block; font-size:13px; color:var(--gris); margin:8px 0 4px; }
+  input[type=text], select { width:100%; font-size:18px; padding:10px; border:1px solid #b8c4b0; border-radius:8px; background:#fff; color:inherit; }
+  .btn { display:block; width:100%; border:2px solid var(--vert); background:#fff; color:var(--vert); border-radius:12px; padding:12px; font-size:16px; font-weight:600; text-align:center; }
+  .btn.plein { background:var(--vert); color:#fff; }
+  .btn.rouge { border-color:var(--rouge); color:var(--rouge); }
+  .btn:active, .touche:active, .ess:active { opacity:.6; }
+  .rang { display:flex; gap:8px; } .rang > * { flex:1; }
+  .seg { display:flex; border:1px solid #b8c4b0; border-radius:10px; overflow:hidden; }
+  .seg button { flex:1; border:0; background:#fff; padding:11px 4px; font-size:15px; color:inherit; }
+  .seg button.on { background:var(--vert); color:#fff; font-weight:600; }
+  .puce { display:inline-block; border:1px solid #b8c4b0; border-radius:16px; padding:7px 12px; margin:3px; font-size:15px; background:#fff; }
+  .puce.on { background:var(--vertc); border-color:var(--vert); color:var(--vert); font-weight:600; }
+  .aide { font-size:13px; color:var(--gris); line-height:1.45; }
+  .err { color:var(--rouge); }
+  /* saisie */
+  .bandeau { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
+  .ess { flex:1 0 auto; min-width:84px; border:2px solid var(--vert); border-radius:10px; background:#fff; color:var(--vert); padding:7px 6px; text-align:center; font-size:14px; line-height:1.2; }
+  .ess b { display:block; font-size:18px; }
+  .ess.on { background:var(--vert); color:#fff; }
+  .grand { text-align:center; }
+  .grand .val { font-size:72px; font-weight:700; color:var(--vert); line-height:1; min-height:74px; }
+  .grand .msg { font-size:15px; color:var(--gris); min-height:20px; }
+  .grand .msg.err { color:var(--rouge); font-weight:600; }
+  .entendu { text-align:center; font-size:14px; color:var(--gris); font-style:italic; min-height:20px; }
+  .micro { width:150px; height:150px; border-radius:50%; border:0; margin:8px auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+           background:var(--vert); color:#fff; font-size:16px; font-weight:600; }
+  .micro.on { background:var(--rouge); }
+  .micro svg { width:52px; height:52px; fill:currentColor; }
+  .ecran { font-size:34px; text-align:center; background:var(--jaune); border:2px solid var(--vert); border-radius:10px; padding:6px; min-height:56px; letter-spacing:2px; }
+  .ecran small { display:block; font-size:13px; letter-spacing:0; color:var(--gris); }
+  .clavier { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .touche { border:1px solid #b8c4b0; border-radius:12px; background:#fff; font-size:30px; font-weight:600; padding:14px 0; text-align:center; color:inherit; }
+  .touche.ok { background:var(--vert); color:#fff; font-size:22px; }
+  .touche.eff { color:var(--rouge); font-size:18px; }
+  .inconnus .puce { background:#fdecec; border-color:var(--rouge); color:var(--rouge); }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { padding:7px 5px; border-bottom:1px solid #e3e8df; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:12px; color:var(--gris); font-weight:600; }
+  tr.tot td { font-weight:700; }
+  tr.lien td { color:inherit; }
+  .est { color:var(--orange); background:var(--orangec); border-radius:4px; padding:1px 5px; }
+  .mes { font-weight:700; }
+  .pm { display:inline-block; min-width:40px; border:1px solid var(--vert); border-radius:8px; color:var(--vert); font-size:20px; font-weight:700; padding:2px 0; text-align:center; background:#fff; }
+  .arbre { display:flex; justify-content:space-between; align-items:center; padding:9px 8px; border:1px solid #e3e8df; border-radius:8px; margin-top:6px; font-size:15px; background:#fff; }
+  .chiffres { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .chiffres div { background:var(--vertc); border-radius:8px; padding:8px; text-align:center; }
+  .chiffres b { display:block; font-size:20px; color:var(--vert); } .chiffres span { font-size:11px; color:var(--gris); }
+  /* fenêtre */
+  #voile { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:20; }
+  #voile.on { display:flex; }
+  #fen { background:#fff; width:100%; max-width:640px; border-radius:16px 16px 0 0; padding:14px; max-height:92%; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  #fen h3 { margin:0; font-size:17px; color:var(--vert); }
+  .vide { text-align:center; color:var(--gris); padding:20px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="voile"><div id="fen"></div></div>
+<script src="chaude.js"></script>
+<script src="core.js"></script>
+<script src="xlsx.js"></script>
+<script src="ui.js"></script>
+<script>if ((location.protocol === "https:" || location.hostname === "localhost") && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
