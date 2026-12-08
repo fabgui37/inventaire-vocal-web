@@ -3,7 +3,7 @@
 
 var NAT = window.Android || null;                 // pont vers Android (absent dans un navigateur)
 var CLE = "sgf_inventaire_v1";
-var VERSION_WEB = "web 1.1";
+var VERSION_WEB = "web 1.2";
 var D = charger();
 var E = { ecran: "accueil", ess: null, saisie: "", hauteur: null, ecoute: false, parle: false, msg: "", msgErr: false, entendu: "", inconnus: [], detail: null, fichier: null };
 
@@ -65,14 +65,20 @@ function ecouter() {
   if (!SRw) { message("Pas de reconnaissance vocale dans ce navigateur : utilisez le clavier", true); E.ecoute = false; dessiner(); return; }
   webRec = new SRw(); webRec.lang = "fr-FR"; webRec.interimResults = true; webRec.continuous = false;
   if (webLocal && "processLocally" in webRec) webRec.processLocally = true;
-  webErreur = null;
-  webRec.onresult = function (ev) { var r = ev.results[ev.results.length - 1]; if (r.isFinal) window.surVoix(r[0].transcript); else window.surVoixPartielle(r[0].transcript); };
+  webErreur = null; var partiel = "", final = false;
+  webRec.onresult = function (ev) {
+    var r = ev.results[ev.results.length - 1];
+    if (r.isFinal) { final = true; partiel = ""; window.surVoix(r[0].transcript); }
+    else { partiel = r[0].transcript; window.surVoixPartielle(partiel); }
+  };
   webRec.onerror = function (ev) { webErreur = ev.error; };
   webRec.onend = function () {
     var e = webErreur;
     if (e === "not-allowed" || e === "service-not-allowed") return window.surVoixFin(9);
     if (e === "network") { E.ecoute = false; message("Pas de réseau pour la dictée : passez au clavier", true); bip(true); dessiner(); return; }
     if (e === "language-not-supported" && webLocal) { webLocal = false; }
+    /* mot court (« vingt ») : Chrome l'entend parfois sans le confirmer → on prend ce qu'il a entendu */
+    if (!final && partiel.trim()) window.surVoix(partiel);
     window.surVoixFin(0);
   };
   try { webRec.start(); } catch (e) { setTimeout(function () { window.surVoixFin(0); }, 300); }
