@@ -3,7 +3,7 @@
 
 var NAT = window.Android || null;                 // pont vers Android (absent dans un navigateur)
 var CLE = "sgf_inventaire_v1";
-var VERSION_WEB = "web 1.2";
+var VERSION_WEB = "web 1.3";
 var D = charger();
 var E = { ecran: "accueil", ess: null, saisie: "", hauteur: null, ecoute: false, parle: false, msg: "", msgErr: false, entendu: "", inconnus: [], detail: null, fichier: null };
 

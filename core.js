@@ -15,7 +15,8 @@ var HOMOPHONES = { vin: "vingt", vins: "vingt", vain: "vingt", vint: "vingt", va
   dis: "dix", dit: "dix", dits: "dix", sang: "cent", sans: "cent", sent: "cent", cens: "cent", sens: "cent", cents: "cent",
   trentes: "trente", quarantes: "quarante", cinquantes: "cinquante", soixantes: "soixante" };
 function mots(s) {
-  return sans(s).replace(/['’]/g, " ").replace(/(\d)\s*(cm|e|eme)\b/g, "$1").replace(/[^a-z0-9,.\s-]/g, " ").split(/[\s-]+/).filter(Boolean)
+  return sans(s).replace(/['’]/g, " ").replace(/(\d)[.,](\d)/g, "$1#$2").replace(/[.,;:!?…]/g, " ").replace(/#/g, ".")
+    .replace(/(\d)\s*(cm|e|eme)\b/g, "$1").replace(/[^a-z0-9.\s-]/g, " ").split(/[\s-]+/).filter(Boolean)
     .map(function (w) { return HOMOPHONES[w] || w; });
 }
 

@@ -1,5 +1,5 @@
 /* Inventaire Sylva GF : garde l'appli dans le téléphone pour qu'elle s'ouvre sans réseau */
-var CACHE = "inventaire-sgf-web-1.2";
+var CACHE = "inventaire-sgf-web-1.3";
 var FICHIERS = ["./", "./index.html", "./chaude.js", "./core.js", "./xlsx.js", "./ui.js", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FICHIERS); })); self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
