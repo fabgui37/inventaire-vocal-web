@@ -3,7 +3,7 @@
 
 var NAT = window.Android || null;                 // pont vers Android (absent dans un navigateur)
 var CLE = "sgf_inventaire_v1";
-var VERSION_WEB = "web 1.0";
+var VERSION_WEB = "web 1.1";
 var D = charger();
 var E = { ecran: "accueil", ess: null, saisie: "", hauteur: null, ecoute: false, parle: false, msg: "", msgErr: false, entendu: "", inconnus: [], detail: null, fichier: null };
 
@@ -260,7 +260,27 @@ function bandeau(sp, act) {
   return '<div class="bandeau">' + sp.essences.map(function (e) {
     var n = sp.arbres.filter(function (a) { return a.e === e; }).length;
     return '<button class="ess' + (E.ess === e ? ' on' : '') + '" data-e="' + h(e) + '" onclick="' + act + '(this.dataset.e)">' + h(court(e)) + '<b>' + n + '</b></button>';
-  }).join("") + '</div>';
+  }).join("") + (sp.essences.length < MAX_ESS_SP ? '<button class="ess" style="min-width:56px;font-size:24px" onclick="ajouterEssence()">＋</button>' : '') + '</div>';
+}
+/* ajouter une essence à la sous-parcelle en cours de saisie */
+function ajouterEssence() {
+  var sp = SP(); if (!sp) return;
+  if (sp.essences.length >= MAX_ESS_SP) { alerteMsg("6 essences au plus par sous-parcelle"); return; }
+  E.filtreAjout = "";
+  ouvrir('<h3>Ajouter une essence à la SP ' + h(sp.nom) + '</h3><input type="text" id="fAjout" placeholder="Chercher une essence" oninput="E.filtreAjout=this.value;listeAjout()">' +
+    '<div id="listeAjout" style="max-height:320px;overflow:auto"></div><button class="btn" onclick="fermer()">Annuler</button>');
+  listeAjout();
+}
+function listeAjout() {
+  var sp = SP(), f = sans(E.filtreAjout || ""), deja = {};
+  S().sps.forEach(function (p) { p.essences.forEach(function (e) { deja[e] = 1; }); });
+  $("listeAjout").innerHTML = ESSENCES.filter(function (e) { return sp.essences.indexOf(e) < 0 && (!f || sans(e).indexOf(f) >= 0); })
+    .sort(function (a, b) { return (deja[b] || 0) - (deja[a] || 0) || a.localeCompare(b, "fr"); })
+    .map(function (e) { return '<span class="puce" data-e="' + h(e) + '" onclick="ajouterEssenceOk(this.dataset.e)">' + h(e) + '</span>'; }).join("");
+}
+function ajouterEssenceOk(e) {
+  var sp = SP(); if (sp.essences.indexOf(e) < 0 && sp.essences.length < MAX_ESS_SP) sp.essences.push(e);
+  E.ess = e; sp.courante = e; sauver(); message("Essence ajoutée : " + e); fermer(); dessiner(); signal(e);
 }
 ECRANS.saisie = function () {
   var s = S(), sp = SP(); if (!sp) return ECRANS.accueil();

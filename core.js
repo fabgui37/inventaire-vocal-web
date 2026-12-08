@@ -10,7 +10,14 @@ var CLASSES = []; for (var c0 = 10; c0 <= 100; c0 += 5) CLASSES.push(c0);
 var MAX_ESS_SP = 6;               // 6 essences par onglet dans le classeur de saisie
 
 function sans(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
-function mots(s) { return sans(s).replace(/['’]/g, " ").replace(/[^a-z0-9,.\s-]/g, " ").split(/[\s-]+/).filter(Boolean); }
+/* mots entendus à la place d'un nombre (homophones) */
+var HOMOPHONES = { vin: "vingt", vins: "vingt", vain: "vingt", vint: "vingt", vaint: "vingt", vingts: "vingt", "20e": "20",
+  dis: "dix", dit: "dix", dits: "dix", sang: "cent", sans: "cent", sent: "cent", cens: "cent", sens: "cent", cents: "cent",
+  trentes: "trente", quarantes: "quarante", cinquantes: "cinquante", soixantes: "soixante" };
+function mots(s) {
+  return sans(s).replace(/['’]/g, " ").replace(/(\d)\s*(cm|e|eme)\b/g, "$1").replace(/[^a-z0-9,.\s-]/g, " ").split(/[\s-]+/).filter(Boolean)
+    .map(function (w) { return HOMOPHONES[w] || w; });
+}
 
 /* ---------- façons de dire une essence ---------- */
 var VIDES_NOM = { pin: 1, de: 1, d: 1, du: 1, des: 1, l: 1, la: 1, le: 1, commun: 1 };
